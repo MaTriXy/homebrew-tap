@@ -1,0 +1,58 @@
+name: Update Formula
+
+on:
+  repository_dispatch:
+    types: [update-formula]
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update formula
+        env:
+          FORMULA: ${{ github.event.client_payload.formula }}
+          VERSION: ${{ github.event.client_payload.version }}
+          DARWIN_ARM64_SHA: ${{ github.event.client_payload.darwin_arm64_sha256 }}
+          DARWIN_AMD64_SHA: ${{ github.event.client_payload.darwin_amd64_sha256 }}
+          LINUX_AMD64_SHA: ${{ github.event.client_payload.linux_amd64_sha256 }}
+        run: |
+          FORMULA_FILE="Formula/${FORMULA}.rb"
+          if [ ! -f "$FORMULA_FILE" ]; then
+            echo "Formula not found: $FORMULA_FILE"
+            exit 1
+          fi
+          sed -i "s/version \".*\"/version \"${VERSION}\"/" "$FORMULA_FILE"
+          python3 -c "
+          import re
+          with open('${FORMULA_FILE}', 'r') as f:
+              content = f.read()
+          shas = ['${DARWIN_ARM64_SHA}', '${DARWIN_AMD64_SHA}', '${LINUX_AMD64_SHA}']
+          idx = 0
+          def replace_sha(match):
+              global idx
+              if idx < len(shas):
+                  result = f'sha256 \"{shas[idx]}\"'
+                  idx += 1
+                  return result
+              return match.group(0)
+          content = re.sub(r'sha256 \"[a-fA-F0-9]+\"', replace_sha, content)
+          content = re.sub(r'sha256 \"PLACEHOLDER\"', replace_sha, content)
+          with open('${FORMULA_FILE}', 'w') as f:
+              f.write(content)
+          "
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Formula/
+          git commit -m "Update ${FORMULA} to ${VERSION}"
+          git push
+        env:
+          FORMULA: ${{ github.event.client_payload.formula }}
+          VERSION: ${{ github.event.client_payload.version }}
