@@ -20,6 +20,8 @@ jobs:
           DARWIN_ARM64_SHA: ${{ github.event.client_payload.darwin_arm64_sha256 }}
           DARWIN_AMD64_SHA: ${{ github.event.client_payload.darwin_amd64_sha256 }}
           LINUX_AMD64_SHA: ${{ github.event.client_payload.linux_amd64_sha256 }}
+          # Optional: formulae with a Linux arm64 package list its sha256 last.
+          LINUX_ARM64_SHA: ${{ github.event.client_payload.linux_arm64_sha256 }}
         run: |
           FORMULA_FILE="Formula/${FORMULA}.rb"
           if [ ! -f "$FORMULA_FILE" ]; then
@@ -32,6 +34,8 @@ jobs:
           with open('${FORMULA_FILE}', 'r') as f:
               content = f.read()
           shas = ['${DARWIN_ARM64_SHA}', '${DARWIN_AMD64_SHA}', '${LINUX_AMD64_SHA}']
+          if '${LINUX_ARM64_SHA}':
+              shas.append('${LINUX_ARM64_SHA}')
           idx = 0
           def replace_sha(match):
               global idx
