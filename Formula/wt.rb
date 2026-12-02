@@ -1,16 +1,16 @@
 class Wt < Formula
   desc "Git worktrees for coding agents that cost little disk"
   homepage "https://matrixy.github.io/wt/"
-  version "0.2.0"
+  version "0.2.2"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/MaTriXy/wt/releases/download/v#{version}/wt-darwin-arm64.tar.gz"
-      sha256 "6b23d64dcce9120e4c4e6273d74928eb8000f6792dac2bfef56011de29cb0eb7"
+      sha256 "4a74a23a08d72aca256ca23e7a85d56b6c460f78acb0e3c16847c579b41c6fc7"
     else
       url "https://github.com/MaTriXy/wt/releases/download/v#{version}/wt-darwin-amd64.tar.gz"
-      sha256 "bb6a1a9b85e944c04dac7ef341bcbf74fa0676560395474b7d5905376725fd30"
+      sha256 "265a5ff5a5f54988b6292d7a0d8e237e915eff992f329b14f0ebed847e490617"
     end
   end
 
@@ -19,10 +19,10 @@ class Wt < Formula
   on_linux do
     if Hardware::CPU.intel?
       url "https://github.com/MaTriXy/wt/releases/download/v#{version}/wt-linux-amd64.tar.gz"
-      sha256 "0419c846be60aee982922964650f88694aa786696598c2f4f54e3c0e6d56f623"
+      sha256 "7408de45b93a3422e8382253fef87c36f8c4e2aeb886e5427d8c5c752b88c83f"
     else
       url "https://github.com/MaTriXy/wt/releases/download/v#{version}/wt-linux-arm64.tar.gz"
-      sha256 "84de43e39695cade242654579873e5da17487a912f02cde3770c99a69881d081"
+      sha256 "8a91d2467ae6f0ff09fdf38e7e47c5b44242c44ed255bd47a13d3e4ff3f877ab"
     end
   end
 
